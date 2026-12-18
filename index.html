@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday, Rima</title>
+<meta name="claude:search" content="An interactive pop-up birthday card made of cut paper on a Tiffany blue ground. Tap the cover, which looks like a shop door sign reading OPEN, and a snowy Main Street at night folds up in layers: brick storefronts with glowing windows, The MARC Group shop, lit lampposts, bunting, falling snow, a smiling paper figure of Rima, gift bags and Sheldon the turtle holding a cake. Tap again to blow out the candles. Also known as a birthday e-card or paper theatre.">
+<meta name="description" content="A pop-up birthday card from Main Street.">
+<style>
+@font-face{font-family:Montserrat;src:url(fonts/montserrat.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--butter:#81d8d0;--ink:#231f20;--cream:#fbf4e6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--butter);font-family:Montserrat,system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
+.card{position:relative;width:100vw;height:100vh;height:100dvh;touch-action:none}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");z-index:5}
+.stage{position:absolute;left:0;top:0;width:600px;height:750px;transform-origin:0 0;perspective:2600px;perspective-origin:50% 40%}
+.world{position:absolute;left:70px;top:62px;width:460px;height:360px;transform-style:preserve-3d;transform-origin:50% 100%}
+.world>*{position:absolute;inset:0;transform-origin:50% 100%}
+.world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.layer{filter:drop-shadow(0 3px 2.5px rgba(8,12,36,.42));pointer-events:none}
+.layer.snow{filter:none}
+.lift{filter:drop-shadow(0 1.4px 1px rgba(12,16,40,.38))}
+.back{background:linear-gradient(#141f3a,#24365f 62%,#3a5285);border-radius:5px 5px 0 0;overflow:hidden}
+.cover{transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5px 5px 0 0;overflow:hidden}
+.face.front{background:var(--cream);box-shadow:inset 0 0 0 1px rgba(90,60,20,.12)}
+.face.inside{transform:rotateY(180deg);background:#edf3fa}
+.floor{inset:auto -26px 0 -26px;height:400px;background:rgba(6,70,72,.5);filter:blur(16px);border-radius:14px;pointer-events:none}
+.tap{position:absolute;inset:0;z-index:8;background:none;border:0;padding:0;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.tap:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
+#confetti{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.words{position:absolute;left:0;right:0;top:626px;text-align:center;pointer-events:none}
+h1{font-weight:900;font-size:41px;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity .5s .5s,transform .6s .5s cubic-bezier(.2,1.4,.4,1)}
+h1 span{display:inline-block}
+.sub{margin-top:12px;font-weight:600;font-size:19px;opacity:0;transition:opacity .5s .8s}
+.heart{width:.95em;height:.87em;vertical-align:-.08em;margin-left:.15em}
+.open h1{opacity:1;transform:none}.open .sub{opacity:1}
+.hint{position:absolute;left:0;right:0;top:15px;text-align:center;pointer-events:none;transition:top .7s}
+.hint span{display:inline-block;background:var(--cream);color:var(--ink);font-weight:700;font-size:16px;line-height:1;padding:10px 18px 10px 14px;border-radius:99px;box-shadow:0 2px 0 rgba(6,70,72,.22);animation:bob 2.2s ease-in-out infinite}
+.hint span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8557a;margin-right:8px;vertical-align:.04em;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+.closed .hint{top:104px}
+/* little loops */
+@keyframes wave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}}
+@keyframes nod{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(2deg)}}
+@keyframes flick{0%,100%{transform:scale(1,1)}40%{transform:scale(.9,1.18)}70%{transform:scale(1.06,.92)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes boing{0%{transform:scale(1,.2)}55%{transform:scale(.96,1.1)}78%{transform:scale(1.03,.96)}100%{transform:scale(1,1)}}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}6%{opacity:.95}50%{transform:translate(9px,186px)}90%{opacity:.95}100%{transform:translate(-4px,372px);opacity:0}}
+@keyframes wiggle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.arm{transform-box:fill-box;transform-origin:0% 100%;animation:wave 1.1s ease-in-out infinite}
+.head{transform-box:fill-box;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite}
+.shead{transform-box:fill-box;transform-origin:50% 100%;animation:nod 3.1s ease-in-out infinite reverse}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite}
+.flame:nth-child(2n){animation-duration:.62s}
+.balloon{transform-box:fill-box;animation:bob 3.2s ease-in-out infinite}
+.balloon:nth-child(2n){animation-duration:3.8s}
+.cloud{animation:drift 26s ease-in-out infinite alternate}
+.cloud.b{animation-duration:34s;animation-direction:alternate-reverse}
+.pop{transform-box:fill-box;transform-origin:50% 100%}
+.open .pop{animation:boing .55s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i)*70ms + 380ms)}
+.sign{transform-box:view-box;transform-origin:230px 60px;animation:wiggle 2.4s ease-in-out infinite}
+.flake{animation:fall linear infinite}
+.wisp{opacity:0}
+.m-blow{display:none}
+.blowing .m-laugh{display:none}.blowing .m-blow{display:inline}
+.lean{transform-box:fill-box;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.blowing .lean{transform:rotate(8deg)}
+.blowing .head{animation:none;transform:rotate(7deg)}
+.blowing .arm{animation:none;transform:rotate(32deg)}
+.puff{opacity:0;stroke-dasharray:34 100;stroke-dashoffset:34}
+.blowing .puff{animation:puff .6s ease-out both}
+@keyframes puff{0%{stroke-dashoffset:34;opacity:0}18%{opacity:.9}75%{opacity:.8}100%{stroke-dashoffset:-72;opacity:0}}
+.blowing .flame{animation:bend .7s ease-in both}
+@keyframes bend{0%,45%{transform:none}65%{transform:skewX(-36deg) scaleY(.8)}100%{transform:skewX(-50deg) scaleY(.4)}}
+.out .glow{display:none}
+.out .flame{display:none}
+.out .wisp{animation:smoke 1.4s ease-out both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="card closed" id="card">
+  <div class="stage" id="stage">
+    <div class="world" id="world">
+      <div class="floor" id="floor"></div>
+      <div class="back"><svg viewBox="0 0 460 360" id="sky" role="img" aria-label="A navy paper night sky with a moon, stars and falling snow"></svg></div>
+      <div class="layer" data-d="28"><svg viewBox="0 0 460 360" id="row" role="img" aria-label="A row of snow-capped brick Main Street shops with glowing windows and a clock tower"></svg></div>
+      <div class="layer" data-d="60"><svg viewBox="0 0 460 360" id="marc" role="img" aria-label="The MARC Group storefront"></svg></div>
+      <div class="layer" data-d="95"><svg viewBox="0 0 460 360" id="street" role="img" aria-label="Glowing lampposts and a line of bunting"></svg></div>
+      <div class="layer snow" data-d="122"><svg viewBox="0 0 460 360" id="snowA" aria-hidden="true"></svg></div>
+      <div class="layer" data-d="150"><svg viewBox="0 0 460 360" id="rima" role="img" aria-label="Rima, laughing and waving, in her cream suit and a scarf, with a tablet under her arm"></svg></div>
+      <div class="layer" data-d="180"><svg viewBox="0 0 460 360" id="front" role="img" aria-label="MARC bags tied with bows, balloons, and Sheldon the turtle holding a birthday cake with lit candles"></svg></div>
+      <div class="layer snow" data-d="212"><svg viewBox="0 0 460 360" id="snowB" aria-hidden="true"></svg></div>
+      <div class="cover" id="cover">
+        <div class="face inside"><svg viewBox="0 0 460 360" id="inside" aria-hidden="true"></svg></div>
+        <div class="face front"><svg viewBox="0 0 460 360" id="coverart" role="img" aria-label="Card cover: a striped awning and a hanging shop sign that reads come in, we're open, for Rima"></svg></div>
+      </div>
+    </div>
+    <div class="words">
+      <h1 id="h1" aria-label="Happy Birthday Rima"></h1>
+      <p class="sub">From the design team <svg class="heart" viewBox="0 0 24 22" role="img" aria-label="with love"><path d="M12 21C5 15.5 1 11.6 1 6.9 1 3.6 3.6 1 6.8 1c2 0 3.9 1 5.2 2.7C13.300 2 15.200 1 17.200 1 20.400 1 23 3.600 23 6.900c0 4.700-4 8.600-11 14.100z" fill="#e8557a"/></svg></p>
+    </div>
+    <p class="hint"><span id="hint">Tap to open</span></p>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <button class="tap" id="tap" aria-label="Open the card"></button>
+</main>
+
+<script>
+{
+const W=460,H=360,G=H, INK='#231f20', CREAM='#fbf4e6';
+let seed=5; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const R=(x,y,w,h,f,r=0,ex='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${ex}/>`;
+const C=(x,y,r,f,ex='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const E=(x,y,rx,ry,f,ex='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+const P=(d,f,ex='')=>`<path d="${d}" fill="${f}" ${ex}/>`;
+const S=(d,c,w,ex='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const put=(id,html)=>document.getElementById(id).innerHTML=html;
+
+// ---------- pieces ----------
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snow(x,y,w,t=6){let s=R(x-1.5,y-t+2,w+3,t,'#fff',t/2);const n=Math.max(2,Math.round(w/15));for(let i=0;i<n;i++)s+=E((x+w*(i+.5)/n+(rnd()-.5)*4).toFixed(1),y-t+3,(w/n*.6).toFixed(1),(t*.55+rnd()*1.6).toFixed(1),'#fff');return `<g class="lift">${s}</g>`}
+function drift(x1,x2,h){let s=`M${x1},${G+2}V${G-4}`;const n=Math.ceil((x2-x1)/28),w=(x2-x1)/n;for(let i=0;i<n;i++)s+=`q${(w/2).toFixed(1)},${(-h*(.5+rnd())).toFixed(1)} ${w.toFixed(1)},0`;return P(s+`V${G+2}Z`,'#f4f8fc','class="lift"')}
+function flakes(n,r0,r1){let s='';for(let i=0;i<n;i++){const d=(5+rnd()*5).toFixed(1);s+=`<circle class="flake" cx="${(8+rnd()*444).toFixed(0)}" cy="${RMQ?(rnd()*330).toFixed(0):-8}" r="${(r0+rnd()*(r1-r0)).toFixed(1)}" fill="#fff" style="animation-duration:${d}s;animation-delay:${(-rnd()*10).toFixed(1)}s"/>`}return s}
+function flecks(x,y,w,h,col,n){let s='';for(let i=0;i<n;i++)s+=R((x+3+rnd()*(w-13)).toFixed(1),(y+3+rnd()*(h-8)).toFixed(1),7,2.6,col,1,'opacity=".55"');return s}
+function win(x,y,w,h,trim,pane,arch){pane=rnd()<.74?(rnd()<.5?'#ffd27a':'#ffdf9c'):'#33446c';return `<g class="lift">${R(x-2.5,y-2.5,w+5,h+5,trim,arch?w/2+2:1.5)}${arch?P(`M${x},${y+h}V${y+w/2}a${w/2},${w/2} 0 0 1 ${w},0V${y+h}Z`,pane):R(x,y,w,h,pane,1)}${S(`M${x+w/2},${y+1}V${y+h}M${x},${y+h*.5}H${x+w}`,trim,1.6)}${R(x-4,y+h+1,w+8,3.5,trim,1)}${R(x-4.5,y+h-1,w+9,3.2,'#fff',1.6)}</g>`}
+function awning(x,y,w,h,c1,c2,n){const sw=w/n;let s='<g class="lift">';for(let i=0;i<n;i++){const c=i%2?c2:c1;s+=R((x+i*sw).toFixed(1),y,(sw+.4).toFixed(1),h,c)+C((x+(i+.5)*sw).toFixed(1),y+h,(sw/2).toFixed(1),c)}return s+'</g>'}
+function shop({x,w,h,wall,fleck,trim,door,floors,aw,arch}){
+  const y=G-h, gh=112; let s=`<g>${R(x,y,w,h,wall)}${flecks(x,y,w,h-gh,fleck,Math.round(w*h/900))}`;
+  s+=`<g class="lift">${R(x-3,y-5,w+6,9,trim,2)}${Array.from({length:Math.floor(w/9)},(_,i)=>R(x+2+i*9,y+4,4,4,trim)).join('')}</g>`+snow(x-3,y-5,w+6,6);
+  const fh=(h-gh-14)/floors, ww=Math.min(17,w/5), n=w>80?3:2;
+  for(let f=0;f<floors;f++)for(let i=0;i<n;i++)s+=win(x+w*(i+.5)/n-ww/2,y+16+f*fh,ww,Math.min(fh-20,34),trim,'#d6e9f2',arch);
+  // shopfront
+  s+=R(x+4,G-gh+6,w-8,gh-6,trim,2)+R(x+9,G-gh+26,w-18-22,gh-46,'#ffd27a',1)+R(x+w-27,G-gh+26,18,gh-26,door,1)+R(x+w-24,G-gh+30,12,38,'#ffdf9c',1);
+  s+=awning(x+1,G-gh,w-2,15,aw[0],aw[1],Math.round(w/11))+snow(x+1,G-gh,w-2,5);
+  return s+'</g>';
+}
+function lamp(x){const top=G-262;return `<g>${[-24,24].map(dx=>C(x+dx,top+42,19,'#ffe29a','opacity=".2"')).join('')+C(x,top+9,19,'#ffe29a','opacity=".2"')}${R(x-2.5,top+26,5,236,INK)}${P(`M${x-8},${G}h16l-3,-16h-10Z`,INK)}${S(`M${x-24},${top+34}q0,-12 24,-12q24,0 24,12`,INK,3)}${R(x-4,top+18,8,8,INK,2)}
+  <g class="lift">${[-24,24].map(dx=>R(x+dx-6,top+34,12,16,'#ffeaa6',3)+P(`M${x+dx-8},${top+34}h16l-4,-7h-8Z`,INK)+R(x+dx-5,top+50,10,3,INK,1)+E(x+dx,top+27,6,2.6,'#fff')).join('')}${R(x-6,top,12,18,'#ffeaa6',3)+P(`M${x-8},${top}h16l-4,-7h-8Z`,INK)+E(x,top-7,6,2.6,'#fff')}</g>${E(x,G-1,13,4,'#f4f8fc')}</g>`}
+function bunting(x1,y1,x2,y2,sag,n,cols){const q=t=>[(1-t)*(1-t)*x1+2*t*(1-t)*((x1+x2)/2)+t*t*x2,(1-t)*(1-t)*y1+2*t*(1-t)*((y1+y2)/2+sag)+t*t*y2];
+  let s=S(`M${x1},${y1}Q${(x1+x2)/2},${(y1+y2)/2+sag} ${x2},${y2}`,INK,1.2);
+  for(let i=0;i<n;i++){const [ax,ay]=q((i+.12)/n),[bx,by]=q((i+.88)/n),mx=(ax+bx)/2,my=(ay+by)/2;s+=P(`M${ax.toFixed(1)},${ay.toFixed(1)}L${bx.toFixed(1)},${by.toFixed(1)}L${(mx+(ay-by)*.2).toFixed(1)},${(my+19).toFixed(1)}Z`,cols[i%cols.length])}
+  return `<g class="lift">${s}</g>`}
+function cloud(x,y,k,cls){const c='#43598c';return `<g class="cloud ${cls}"><g transform="translate(${x},${y}) scale(${k})">${C(0,0,13,c)+C(17,-8,17,c)+C(37,-2,14,c)+R(-11,-2,60,15,c,7.5)}</g></g>`}
+function bag(x,y,w,rot,bow){const k=w/62;return `<g class="pop" style="--i:${bow.i}"><g transform="translate(${x},${y}) rotate(${rot}) scale(${k})">
+  ${S('M14,2C14,-26 48,-26 48,2','#39b54a',4.5)}${S('M20,2C20,-17 42,-17 42,2','#2f9a3e',4.5)}
+  <g class="lift"><clipPath id="bc${bow.i}"><rect width="62" height="62" rx="2"/></clipPath><image href="tex/bag-front.jpg" width="62" height="62" clip-path="url(#bc${bow.i})"/></g>
+  <g class="lift" transform="translate(31,-2)">${E(-10,-4,10,6.5,bow.c,'transform="rotate(-18 -10 -4)"')+E(10,-4,10,6.5,bow.c,'transform="rotate(18 10 -4)"')+P('M-3,0l-8,13l7,-2l3,5Z',bow.c)+P('M3,0l8,13l-7,-2l-3,5Z',bow.c)+C(0,-2,4.5,bow.c)}</g></g></g>`}
+
+// ---------- sky ----------
+put('sky',`${Array.from({length:46},()=>C((rnd()*460).toFixed(0),(rnd()*200).toFixed(0),(.6+rnd()*.9).toFixed(1),'#fff','opacity="'+(.35+rnd()*.55).toFixed(2)+'"')).join('')}${C(180,46,40,'#fff3cf','opacity=".1"')}${C(180,46,26,'#fff3cf')}${C(171,39,4.5,'#f0dfb2')+C(188,54,6,'#f0dfb2')+C(190,36,2.6,'#f0dfb2')}${cloud(268,44,1.05,'')}${cloud(40,150,.85,'b')}${cloud(350,128,.95,'b')}${flakes(22,1,2)}`);
+
+// ---------- the far row: shops and the clock tower ----------
+put('row',`
+  <g class="lift">${R(362,G-316,40,316,'#73392f')}${flecks(362,G-316,40,120,'#632e26',16)}${P(`M356,${G-316}h52l-26,-34Z`,'#2c4650')}${P(`M382,${G-350}l11,14q-11,5 -22,0Z`,'#fff')}${R(358,G-320,48,7,'#c9c4d2',2)}${C(382,G-286,19,'#ffe9a8','opacity=".25"')}${C(382,G-286,14,'#c9c4d2')}${C(382,G-286,11.5,'#fff3cf')}${S(`M382,${G-286}v-8M382,${G-286}l6,3`,INK,1.8)}${win(376,G-256,12,24,'#c9c4d2','',1)}</g>${snow(358,G-320,48,5)}
+  ${shop({x:148,w:186,h:270,wall:'#8a8494',fleck:'#7b7586',trim:'#c9c4d2',door:'#4c5f73',floors:2,aw:['#c98a9a','#d9d6e0']})}
+  ${shop({x:-10,w:86,h:276,wall:'#8e5546',fleck:'#7c4739',trim:'#c9c4d2',door:'#24424c',floors:2,aw:['#d8b34e','#d9d6e0'],arch:1})}
+  ${shop({x:76,w:74,h:312,wall:'#a48a70',fleck:'#927960',trim:'#d6d2dc',door:'#73392f',floors:3,aw:['#5f93bf','#d9d6e0']})}
+  ${shop({x:330,w:72,h:296,wall:'#99696c',fleck:'#875a5e',trim:'#c9c4d2',door:'#2c4650',floors:2,aw:['#d9d6e0','#231f20'],arch:1})}
+  ${shop({x:402,w:68,h:268,wall:'#4f6c8a',fleck:'#435f7c',trim:'#d6d2dc',door:'#8e5546',floors:2,aw:['#c98a9a','#d9d6e0']})}${drift(-10,470,9)}`);
+
+// ---------- MARC ----------
+{const x=120,w=220,top=G-300; let s=`<g>${R(x,top,w,300,'#7a3f35')}${flecks(x,top+12,w,62,'#683128',34)}`;
+  s+=`<g class="lift">${R(x-4,top-4,w+8,13,INK,2)}${Array.from({length:23},(_,i)=>R(x+3+i*9.6,top+9,5,5,INK)).join('')}</g>`+snow(x-4,top-4,w+8,7);
+  for(const cx of [165,230,295])s+=`<g class="lift">${R(cx-18.5,top+21.5,37,49,CREAM,1.5)}${R(cx-16,top+24,32,44,'#ffd98a',1)}${S(`M${cx},${top+25}v43M${cx-16},${top+46}h32`,CREAM,1.6)}${R(cx-20,top+69,40,3.5,CREAM,1)}${R(cx-20.5,top+67,41,3.2,'#fff',1.6)}</g>`;
+  s+=`<g class="lift">${R(x-5,G-218,w+10,40,INK,2)}</g><image href="tex/marc-sign.png" x="${x+13}" y="${G-208}" width="194" height="19.8" preserveAspectRatio="xMidYMid meet"/>`+snow(x-5,G-218,w+10,6);
+  s+=R(x,G-178,w,178,INK)+`<g>${R(x+12,G-170,66,146,'#f7b955',1)}${R(x+142,G-170,66,146,'#f7b955',1)}${R(x+12,G-90,66,66,'#fbcd7c',1)}${R(x+142,G-90,66,66,'#fbcd7c',1)}${R(x+86,G-170,48,170,'#2b2627',1)}${R(x+91,G-164,38,150,'#f9c466',1)}${R(x+123,G-88,3,16,'#231f20',1.5)}</g>`;
+  for(const gx of [x+12,x+142])s+=P(`M${gx+8},${G-24}l34,-146h14l-34,146Z`,'#fff','opacity=".3"');
+  s+=P(`M${x+95},${G-14}l22,-150h8l-22,150Z`,'#fff','opacity=".28"');
+  put('marc',s+drift(x-8,x+w+8,8)+'</g>')}
+
+// ---------- lampposts, baskets, bunting ----------
+put('street',lamp(50)+lamp(410)+bunting(50,G-258,410,G-258,20,13,['#f4a6b7','#ffd65c','#81d8d0','#fffaf0']));
+put('snowA',flakes(20,1.3,2.5)); put('snowB',flakes(12,1.8,3.2));
+
+// ---------- Rima ----------
+{const HAIR='#3b2318',HL='#6a4330',SKIN='#e0a781',SUIT='#f5ecda',SUIT2='#e4d6bc',k=.84;
+  const hairBack=P('M100,26C66,22 40,46 40,82C28,96 32,114 40,124C28,138 34,156 44,162C36,176 46,192 62,190L140,188C154,190 164,174 156,160C166,152 172,136 160,122C168,110 170,96 160,82C160,46 134,22 100,26Z',HAIR);
+  const legs=P('M66,198H98L99,246H61Z',SUIT)+P('M102,198H134L139,246H101Z',SUIT)+S('M81,206V242M119,206V242',SUIT2,1.4)+E(80,248,13,4.5,'#b08663')+E(120,248,13,4.5,'#b08663');
+  const blazer=`<g class="lift">${P('M64,148C64,139 74,136 82,136H118C126,136 136,139 136,148L141,205C141,210 137,213 132,213H68C63,213 59,210 59,205Z',SUIT)}</g>`+P('M88,136H112L100,168Z','#2c5764')+
+    `<g class="lift">${P('M89,136L77,139L83,153L77,157L100,182V167Z',SUIT2)+P('M111,136L123,139L117,153L123,157L100,182V167Z',SUIT2)}</g>`+
+    [[92,189],[108,189],[92,201],[108,201]].map(([x,y])=>C(x,y,2.7,'#c7b08c')).join('')+S('M68,196h13M119,196h13',SUIT2,2.2)+S('M93,139Q100,150 107,139','#c9a24a',1.1)+C(100,145.5,1.5,'#c9a24a');
+  const armWave=`<g class="arm"><g class="lift">${S('M130,152L165,123',SUIT,15)}</g>${C(170,114,7.4,SKIN)}</g>`;
+  const armPad=`<g class="lift"><g transform="rotate(-14 84 176)">${R(70,154,32,42,'#d5dae1',4)}${C(77,161,2.2,'#aab2bd')}</g></g><g class="lift">${S('M69,151L59,177L80,189',SUIT,16)}</g>${C(86,190,7,SKIN)}`;
+  const neck=R(92,128,16,14,'#cf9670',4);
+  const scarf=`<g class="lift">${P('M106,143L120,145L119,172L105,170Z','#6cc9c0')+S('M108,171v5M112,171.5v5M116,172v5','#6cc9c0',1.6)}${P('M77,131Q100,143 123,131Q127,139 124,146Q100,157 76,146Q73,139 77,131Z','#81d8d0')}${S('M84,138Q100,146 116,138','#6cc9c0',1.6)}</g>`;
+  const face=`<g class="lift">${P('M55,90C55,62 76,50 100,50C124,50 145,62 145,90C145,117 124,137 100,137C76,137 55,117 55,90Z',SKIN)}</g>`+
+    C(68,111,9,'#f08a8a','opacity=".5"')+C(132,111,9,'#f08a8a','opacity=".5"')+
+    S('M70,84Q80,77 90,81',HAIR,3.8)+S('M110,81Q120,77 130,84',HAIR,3.8)+
+    S('M71,101Q80,89 89,101','#2a1812',3.6)+S('M111,101Q120,89 129,101','#2a1812',3.6)+S('M71,101l-4.5,-2.5M72.5,97l-4,-4M129,101l4.5,-2.5M127.5,97l4,-4','#2a1812',2)+
+    S('M98,106q2,2 4,0','#c88762',1.6)+
+    `<clipPath id="mth"><path d="M87,112Q100,117 113,112Q111,130 100,130Q89,130 87,112Z"/></clipPath><g class="m-laugh">${P('M87,112Q100,117 113,112Q111,130 100,130Q89,130 87,112Z','#a53747')}${E(100,129,8,5,'#f2909d','clip-path="url(#mth)"')}</g><g class="m-blow">${E(109,119,5,6,'#a53747')}${E(109.5,120.5,2.3,3,'#5f1a27')}${C(137,112,10.5,'#f08a8a','opacity=".45"')}</g>`;
+  const hairFront=`<g class="lift">${P('M88,44C66,46 50,62 49,90C47,104 50,116 55,124C58,106 60,92 65,82C71,68 80,58 90,52Z',HAIR)+P('M84,44C106,36 140,46 150,76C154,94 153,110 148,124C144,108 140,94 133,84C123,68 104,58 86,52Z',HAIR)}</g>`+S('M96,42C118,40 138,52 144,74',HL,2.4,'opacity=".8"')+S('M82,48C68,52 58,64 55,82',HL,2.2,'opacity=".8"');
+  const hat=`<g class="lift" transform="rotate(16 120 34)">${P('M106,40L120,6L134,40Z','#ffd65c')+P('M110,30l5,-12h10l5,12Z','#f4a6b7')+C(120,6,5,'#fff')+R(104,38,32,5,'#fff',2.5)}</g>`;
+  const lock=`<g class="lift">${P('M47,106C34,122 38,140 46,148C36,162 42,182 57,191C67,194 74,186 71,176C63,168 63,156 69,148C61,138 59,124 63,110Z',HAIR)}</g>`+S('M50,118C44,130 48,142 54,148C48,160 50,174 60,182',HL,2.2,'opacity=".8"')+`<g class="lift">${P('M153,106C166,122 162,140 154,148C164,162 158,182 143,191C133,194 126,186 129,176C137,168 137,156 131,148C139,138 141,124 137,110Z',HAIR)}</g>`+S('M150,118C156,130 152,142 146,148C152,160 150,174 140,182',HL,2.2,'opacity=".8"');
+  put('rima',`<g class="pop" style="--i:1"><g class="lean"><g transform="translate(${205-100*k},${G-250*k}) scale(${k})">${hairBack}${legs}${blazer}${neck}${scarf}<g class="head">${face}${hairFront}${hat}</g>${lock}${armWave}${armPad}</g></g></g>`)}
+
+// ---------- bags, balloons, Sheldon and the cake ----------
+{const bal=[[64,234,'#f4a6b7'],[98,212,'#ffd65c'],[128,238,'#fffaf0']];
+  let s=bal.map(([x,y])=>S(`M${x},${y+21}Q${x+6},${y+50} 104,${G-66}`,INK,.9)).join('')+bal.map(([x,y,c])=>`<g class="balloon"><g class="lift">${E(x,y,17,21,c)+P(`M${x-3.5},${y+25}h7l-3.5,-5Z`,c)}</g>${E(x-6,y-8,4,6.5,'#fff','opacity=".55" transform="rotate(-24 '+(x-6)+' '+(y-8)+')"')}</g>`).join('');
+  s+=bag(36,G-50,50,5,{i:2,c:'#f4a6b7'})+bag(80,G-62,62,-4,{i:3,c:'#ffd65c'})+bag(388,G-56,56,5,{i:5,c:'#f4a6b7'});
+  const sx=282, ks=.84, cx=sx+60*ks, cy=G-49, SG='#8ccb73', SD='#2f9f68', TAN='#dbb780', NAIL='#c9a94f';
+  const flames=[-10,0,10].map((dx,i)=>R(cx+dx-1.9,cy-24,3.8,10,['#e8557a','#ffffff','#1f8f87'][i],1.3)+`<g class="flame">${P(`M${cx+dx},${cy-35}c4,5 3.4,10 0,10c-3.4,0 -4,-5 0,-10Z`,'#ffb02e')+E(cx+dx,cy-28,1.3,2.2,'#fff3b0')}</g>`+S(`M${cx+dx},${cy-27}q-4,-6 0,-11q4,-5 0,-10`,'#c9cfdc',1.4,'class="wisp"')).join('');
+  const cake=`<g class="lift">${E(cx,cy+18,29,5,'#fff')}${R(cx-23,cy,46,18,'#f7b9c6',3)}${P(`M${cx-23},${cy+4}v-2q0,-3 3,-3h40q3,0 3,3v2q-4,7 -8,0q-4,7 -8,0q-3.5,7 -7.6,0q-4,7 -8,0q-4,7 -7.4,0q-3.5,6 -7,0Z`,'#fff')}${R(cx-15,cy-15,30,15,'#fff6dc',3)}${P(`M${cx-15},${cy-11}v-1q0,-3 3,-3h24q3,0 3,3v1q-3.5,6 -7.5,0q-3.7,6 -7.5,0q-3.7,6 -7.5,0q-3.5,5 -7.5,0Z`,'#f7b9c6')}</g>${[[-16,11,'#ffd65c'],[-6,13,'#81d8d0'],[5,11,'#fff'],[15,13,'#ffd65c']].map(([dx,dy,c])=>C(cx+dx,cy+dy,1.5,c)).join('')}`;
+  const toes=x=>[-5,0,5].map(d=>C(x+d,195.5,3.7,NAIL)).join('');
+  const sheldon=`<g transform="translate(${sx},${G-200*ks}) scale(${ks})">
+    <g class="lift">${E(63,128,33,38,'#c2a24c')}</g>
+    <g class="lift">${R(40,146,15,48,SG,7)+R(65,146,15,48,SG,7)}</g>${E(47,172,3.8,5,SD)+E(73,166,3.8,5,SD)+C(69,176,2,SD)}${toes(47.5)+toes(72.5)}
+    <g class="lift">${E(59,128,25,31,TAN)}</g>${S('M59,99V157M37,119Q59,127 81,119M39,140Q59,147 79,140','#c9a36c',1.3)}
+    ${R(53,80,13,22,SG,5)}
+    <g class="shead"><g class="lift">${E(60,50,41,36,SG)}</g>${E(67,19.5,14,5,SD)+E(44,27,6.5,3.6,SD)+C(55,23.5,3,SD)}
+      ${C(29,63,6.5,'#f08a8a','opacity=".4"')+C(91,63,6.5,'#f08a8a','opacity=".4"')}
+      ${E(40,50,5,7.4,'#1c2a6b')+C(41.7,46.8,1.8,'#fff')+E(82,50,5,7.4,'#1c2a6b')+C(83.7,46.8,1.8,'#fff')}${S('M33,38q5,-3.5 10,-1.5M78,36.5q5,-2 10,1.5',INK,1.6)}
+      <clipPath id="smth"><path d="M49,63Q61,69 73,62Q71,85 61,85Q51,85 49,63Z"/></clipPath>${P('M49,63Q61,69 73,62Q71,85 61,85Q51,85 49,63Z','#3a0a16')}${E(61,83,8.5,5.5,'#b55f8e','clip-path="url(#smth)"')}
+      <g class="lift" transform="rotate(-13 60 16)">${P('M49,17l11,-26l11,26Z','#f4a6b7')+P('M53.2,7l3.4,-8h6.8l3.4,8Z','#fffaf0')+C(60,-9,4,'#ffd65c')}</g></g>
+    <g class="lift">${S('M35,106L43,134',SG,11)+S('M85,106L77,134',SG,11)}</g></g>`;
+  s+=`<g class="pop" style="--i:4">${sheldon}${C(cx,cy-26,24,'#ffd98a','opacity=".22" class="glow"')}${cake}${flames}</g>`;
+  s+=[['M246,245C266,242 290,252 312,268',2.2,.2],['M243,253C262,254 284,264 303,277c7,4 12,-3 6,-7c-5,-3 -9,2 -6,6',2.6,.12],['M247,262C262,265 280,274 296,287',1.8,.28]].map(([d,w,dl])=>`<path class="puff" d="${d}" pathLength="100" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" style="animation-delay:${dl}s"/>`).join('');
+  put('front',s)}
+
+// ---------- the inside of the cover: sidewalk, curb and street ----------
+{let s=R(0,0,W,H,'#edf3fa');
+  s+=`<g style="filter:blur(14px)">${E(230,H-96,118,50,'#ffc763','opacity=".5"')}</g>`;
+  for(let i=0;i<9;i++)s+=S(`M${(rnd()*400).toFixed(0)},${(90+rnd()*250).toFixed(0)}q22,-5 44,0`,'#d3deee',2);
+  s+=R(0,0,W,58,'#465372')+S('M0,20H460M0,40H460','#566384',3)+P(`M0,70V58${Array.from({length:17},()=>`q14,${(-5-rnd()*5).toFixed(1)} 28,0`).join('')}V70Z`,'#fff');
+  const sh=(x,d,rx,ry)=>E(x,H-d+3,rx,ry,'#2b3d66','opacity=".22"');
+  s+=sh(205,150,50,9)+sh(332,180,30,6)+sh(110,180,36,6)+sh(60,180,26,5)+sh(416,180,30,6);
+  put('inside',`<g transform="translate(${W},0) scale(-1,1)">${s}</g>`)}
+
+// ---------- the cover: an awning and a shop sign ----------
+put('coverart',`${awning(-2,-2,W+4,44,INK,'#fffaf0',14)}
+  <g class="sign">${S('M230,60L176,128M230,60L284,128',INK,1.6)}${C(230,60,4.5,INK)}
+  <g class="lift">${R(120,126,220,128,INK,10)}${R(127,133,206,114,'none',6,'stroke="#fffaf0" stroke-width="1.5"')}</g>
+  <text x="230" y="166" text-anchor="middle" font-weight="600" font-size="17" fill="#81d8d0">come in, we’re</text>
+  <text x="230" y="228" text-anchor="middle" font-weight="900" font-size="66" letter-spacing="2" fill="#fffaf0">OPEN</text></g>
+  <text x="230" y="318" text-anchor="middle" font-weight="800" font-size="26" fill="${INK}">for Rima</text>`);
+
+// ---------- cut-out lettering ----------
+document.getElementById('h1').innerHTML='Happy Birthday Rima'.split(' ').map(w=>`<span aria-hidden="true" style="white-space:nowrap">${[...w].map(ch=>`<span style="transform:rotate(${((rnd()-.5)*7).toFixed(1)}deg) translateY(${((rnd()-.5)*4).toFixed(1)}px)">${ch}</span>`).join('')}</span>`).join(' ');
+
+// ---------- the fold ----------
+const card=document.getElementById('card'), stage=document.getElementById('stage'), world=document.getElementById('world'), cover=document.getElementById('cover'), floor=document.getElementById('floor');
+const layers=[...document.querySelectorAll('.layer')].map((el,i)=>({el,d:+el.dataset.d,i}));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, TILT=22;
+let th=0, vth=0, target=0, tiltX=0, tiltY=0, tx=0, ty=0, lastMove=0, t0=performance.now(), lit=true;
+function pose(){
+  const a=th*Math.PI/180, sn=Math.sin(a), cs=Math.cos(a), k=Math.min(1,Math.max(0,th/90));
+  world.style.transform=`translateY(${(1-k)*96}px) rotateX(${-TILT+tiltX}deg) rotateY(${tiltY}deg)`;
+  cover.style.transform=`translateZ(3px) rotateX(${-th}deg)`;
+  for(const L of layers){L.el.style.transform=`translate3d(0,${(-L.d*cs).toFixed(2)}px,${(L.d*sn+.3*L.i).toFixed(2)}px)`; L.el.style.visibility=th<1.5?'hidden':'visible'}
+  floor.style.transform=`translateY(3px) rotateX(-90deg) scaleY(${(.1+.9*k).toFixed(3)})`; floor.style.opacity=.1+.2*k;
+}
+function fit(){const w=card.clientWidth,h=card.clientHeight,s=Math.min(w/548,h/750,1.07); stage.style.transform=`translate(${(w-600*s)/2}px,${(h-750*s)/2}px) scale(${s})`; sizeConfetti()}
+function frame(now){
+  const dt=Math.min(.033,(now-(frame.p||now))/1000); frame.p=now;
+  vth+=((target-th)*150-vth*13)*dt; th+=vth*dt;
+  let gx=tx, gy=ty; if(!RM&&now-lastMove>2500){const t=(now-t0)/1000; gx=Math.sin(t*.6)*.45; gy=Math.sin(t*.43)*.25}
+  tiltY+=(gx*9-tiltY)*Math.min(1,dt*5); tiltX+=(-gy*5-tiltX)*Math.min(1,dt*5);
+  pose(); stepConfetti(dt); requestAnimationFrame(frame);
+}
+
+// ---------- confetti ----------
+const cv=document.getElementById('confetti'), cx2=cv.getContext('2d'); let bits=[], dpr=1;
+const COLS=['#f4a6b7','#fffaf0','#ffd65c','#e98670','#231f20','#ffffff','#f4a6b7','#ffd65c'];
+function sizeConfetti(){dpr=Math.min(2,devicePixelRatio||1); cv.width=card.clientWidth*dpr; cv.height=card.clientHeight*dpr}
+function burst(n,x,y,pow){if(RM)return; const w=card.clientWidth; for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2, v=(.5+Math.random()*.9)*pow*w;
+  bits.push({x:x*w,y:y*card.clientHeight,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*12,s:(.011+Math.random()*.012)*w,f:Math.random()*6,c:COLS[i%COLS.length],round:i%5===0})}}
+function rain(n){if(RM)return; const w=card.clientWidth; for(let i=0;i<n;i++)bits.push({x:Math.random()*w,y:-Math.random()*card.clientHeight*.5,vx:0,vy:w*.15,r:Math.random()*6,vr:(Math.random()-.5)*10,s:(.011+Math.random()*.012)*w,f:Math.random()*6,c:COLS[i%COLS.length],round:i%5===0})}
+function stepConfetti(dt){
+  if(!bits.length&&!stepConfetti.dirty)return; cx2.setTransform(dpr,0,0,dpr,0,0); cx2.clearRect(0,0,cv.width,cv.height); stepConfetti.dirty=bits.length>0;
+  const w=card.clientWidth,h=card.clientHeight;
+  bits=bits.filter(b=>b.y<h+30);
+  for(const b of bits){b.vy+=w*1.5*dt; b.vy=Math.min(b.vy,w*.36); b.vx*=Math.exp(-1.8*dt); b.f+=dt*7; b.x+=(b.vx+Math.sin(b.f)*w*.05)*dt; b.y+=b.vy*dt; b.r+=b.vr*dt;
+    cx2.save(); cx2.translate(b.x,b.y); cx2.rotate(b.r); cx2.scale(1,Math.cos(b.f*.9)); cx2.fillStyle=b.c;
+    if(b.round){cx2.beginPath();cx2.arc(0,0,b.s*.42,0,7);cx2.fill()}else cx2.fillRect(-b.s/2,-b.s*.3,b.s,b.s*.6); cx2.restore()}
+}
+
+// ---------- taps ----------
+const hint=document.getElementById('hint'), tap=document.getElementById('tap');
+function open(now){card.classList.remove('closed'); card.classList.add('open'); target=90; if(now||RM){th=90;vth=0} hint.textContent='Tap to blow out the candles'; tap.setAttribute('aria-label','Blow out the candles'); setTimeout(()=>burst(90,.5,.52,1.05),now?0:420)}
+let busy=false;
+function candles(){if(busy)return; if(lit&&!RM){busy=true; card.classList.add('blowing'); setTimeout(flip,700); setTimeout(()=>{card.classList.remove('blowing'); busy=false},1300)} else flip()}
+function flip(){lit=!lit; card.classList.toggle('out',!lit); if(!lit)setTimeout(()=>{rain(110); burst(40,.6,.6,.7)},750); hint.textContent=lit?'Tap to blow out the candles':'Make a wish. Tap to light them again'; tap.setAttribute('aria-label',lit?'Blow out the candles':'Light the candles again')}
+tap.addEventListener('click',()=>{card.classList.contains('closed')?open():candles()});
+card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width*2-1; ty=(e.clientY-r.top)/r.height*2-1; lastMove=performance.now()});
+card.addEventListener('pointerleave',()=>{tx=ty=0});
+addEventListener('resize',fit); fit(); pose();
+window.__open=()=>{open(true);pose()}; window.__candles=candles; window.__pose=(a,yy=0)=>{th=a;tiltY=yy;pose()};
+if(new URLSearchParams(location.search).has('shot')){window.__ready=true}else requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
